@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Result Portal</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #f4f6f8;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .card {
+    background: white;
+    width: min(420px, 90%);
+    padding: 32px;
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.10);
+    text-align: center;
+  }
+  h1 { margin: 0 0 8px; font-size: 25px; }
+  p { color: #666; margin-bottom: 24px; }
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+  button {
+    width: 100%;
+    padding: 13px;
+    border: 0;
+    border-radius: 8px;
+    background: #1f6feb;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  button:hover { background: #1559bd; }
+  #result { margin-top: 22px; display: none; }
+  .mark { font-size: 42px; font-weight: bold; margin-top: 8px; }
+  .error { color: #b42318; }
+  .label { color: #666; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Student Result Portal</h1>
+  <p>Enter your Student ID to view your final mark.</p>
+
+  <input id="studentId" type="text" placeholder="Enter Student ID"
+         onkeydown="if(event.key==='Enter') checkResult()">
+  <button onclick="checkResult()">Check Result</button>
+
+  <div id="result"></div>
+</div>
+
+<script>
+const results = new Map([
+      ["1109", 51],
+      ["735", 60],
+      ["1110", 47],
+      ["1108", 23],
+      ["1111", 33],
+      ["1087", 30],
+      ["1053", 46],
+      ["1181", 30],
+      ["674", 74],
+      ["1178", 58],
+      ["1219", 22],
+      ["1140", 27],
+      ["2023", 17],
+      ["1205", 24],
+      ["733", 34],
+      ["1214", 34],
+      ["686", 50],
+      ["1082", 34],
+      ["8678", 48],
+      ["724", 54],
+      ["669", 38],
+      ["1112", 50],
+      ["1052", 39]
+]);
+
+function checkResult() {
+  const id = document.getElementById("studentId").value.trim();
+  const box = document.getElementById("result");
+
+  box.style.display = "block";
+
+  if (!id) {
+    box.innerHTML = '<div class="error">Please enter your Student ID.</div>';
+    return;
+  }
+
+  const mark = results.get(id);
+
+  if (mark === undefined) {
+    box.innerHTML = '<div class="error">Student ID not found. Please check your ID and try again.</div>';
+    return;
+  }
+
+  box.innerHTML = `
+    <div class="label">Final Mark</div>
+    <div class="mark">${mark} / 100</div>
+  `;
+}
+</script>
+</body>
+</html>
