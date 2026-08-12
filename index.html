@@ -63,55 +63,33 @@
 </div>
 
 <script>
-const results = new Map([
-      ["1109", 51],
-      ["735", 60],
-      ["1110", 47],
-      ["1108", 23],
-      ["1111", 33],
-      ["1087", 30],
-      ["1053", 46],
-      ["1181", 30],
-      ["674", 74],
-      ["1178", 58],
-      ["1219", 22],
-      ["1140", 27],
-      ["2023", 17],
-      ["1205", 24],
-      ["733", 34],
-      ["1214", 34],
-      ["686", 50],
-      ["1082", 34],
-      ["8678", 48],
-      ["724", 54],
-      ["669", 38],
-      ["1112", 50],
-      ["1052", 39]
-]);
+  // Paste your Google Apps Script Web App URL here
+  const SCRIPT_URL = "YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
 
-function checkResult() {
-  const id = document.getElementById("studentId").value.trim();
-  const box = document.getElementById("result");
+  async function checkResult() {
+    const studentId = document.getElementById('studentIdInput').value.trim();
+    const display = document.getElementById('displayArea');
 
-  box.style.display = "block";
+    if (!studentId) {
+      display.textContent = "Please enter an ID.";
+      return;
+    }
 
-  if (!id) {
-    box.innerHTML = '<div class="error">Please enter your Student ID.</div>';
-    return;
+    display.textContent = "Checking...";
+
+    try {
+      const response = await fetch(`${SCRIPT_URL}?id=${encodeURIComponent(studentId)}`);
+      const data = await response.json();
+
+      if (data.result === "Not Found") {
+        display.textContent = "No record found for this ID.";
+      } else {
+        display.textContent = `${data.result}`;
+      }
+    } catch (error) {
+      display.textContent = "Error retrieving result. Try again.";
+    }
   }
-
-  const mark = results.get(id);
-
-  if (mark === undefined) {
-    box.innerHTML = '<div class="error">Student ID not found. Please check your ID and try again.</div>';
-    return;
-  }
-
-  box.innerHTML = `
-    <div class="label">Final Mark</div>
-    <div class="mark">${mark} / 100</div>
-  `;
-}
 </script>
 </body>
 </html>
