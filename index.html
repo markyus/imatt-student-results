@@ -4,12 +4,18 @@
   <meta charset="UTF-8">
   <title>Student Result Portal</title>
   <style>
-    /* Add your custom styling here */
-    body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f4f4f9; }
-    .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; width: 320px; }
+    body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; background: #f4f4f9; margin: 0; }
+    .card { background: white; padding: 2rem; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; width: 340px; }
     input, button { width: 100%; padding: 10px; margin-top: 10px; border-radius: 6px; border: 1px solid #ccc; box-sizing: border-box; }
     button { background: #2563eb; color: white; border: none; font-weight: bold; cursor: pointer; }
-    .result { font-size: 1.5rem; font-weight: bold; margin-top: 15px; }
+    button:hover { background: #1d4ed8; }
+    .result { font-size: 1.4rem; font-weight: bold; margin-top: 15px; color: #1e293b; }
+    .grade-badge { font-size: 1rem; color: #2563eb; font-weight: 600; margin-top: 4px; }
+    
+    /* Grade Scale Key */
+    .scale-box { margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 15px; text-align: left; font-size: 0.85rem; color: #475569; }
+    .scale-title { font-weight: bold; margin-bottom: 6px; color: #0f172a; }
+    .scale-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
   </style>
 </head>
 <body>
@@ -19,35 +25,78 @@
   <p>Enter your Student ID to view your final mark.</p>
   <input type="text" id="studentIdInput" placeholder="Enter Student ID">
   <button onclick="checkResult()">Check Result</button>
+  
   <div id="displayArea" class="result"></div>
+  <div id="gradeBadge" class="grade-badge"></div>
+
+  <!-- Grading Scale Key -->
+  <div class="scale-box">
+    <div class="scale-title">Grading Scale:</div>
+    <div class="scale-list">
+      <span><strong>70 - 100:</strong> Grade A (Excellent)</span>
+      <span><strong>60 - 69:</strong> Grade B (Very Good)</span>
+      <span><strong>50 - 59:</strong> Grade C (Good)</span>
+      <span><strong>40 - 49:</strong> Grade D (Pass)</span>
+      <span style="grid-column: span 2;"><strong>Below 40:</strong> Grade F (Fail)</span>
+    </div>
+  </div>
 </div>
 
 <script>
-  // Google Apps Script Web App URL
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwDfM7Ebmt61pJnKcKaErYE-u3RydxRHpuZSkugpgWD2r9SoDyHA9_95xWjI9mkfn6iPg/exec";
+
+  // Function to calculate Grade and Remark from score
+  function getGradeInfo(scoreStr) {
+    const score = parseFloat(scoreStr);
+    if (isNaN(score)) return "";
+
+    if (score >= 70) return "Grade A — Excellent";
+    if (score >= 60) return "Grade B — Very Good";
+    if (score >= 50) return "Grade C — Good";
+    if (score >= 40) return "Grade D — Pass";
+    return "Grade F — Fail";
+  }
 
   async function checkResult() {
     const studentId = document.getElementById('studentIdInput').value.trim();
     const display = document.getElementById('displayArea');
+    const gradeBadge = document.getElementById('gradeBadge');
 
     if (!studentId) {
       display.textContent = "Please enter an ID.";
+      gradeBadge.textContent = "";
       return;
     }
 
     display.textContent = "Checking...";
+    gradeBadge.textContent = "";
 
-    try {
-      const response = await fetch(`${SCRIPT_URL}?id=${encodeURIComponent(studentId)}`);
-      const data = await response.json();
+    // Retry loop to handle Google Apps Script cold starts gracefully
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const response = await fetch(`${SCRIPT_URL}?id=${encodeURIComponent(studentId)}`);
+        const data = await response.json();
 
-      if (data.result === "Not Found") {
-        display.textContent = "No record found for this ID.";
-      } else {
-        display.textContent = `${data.result}`;
+        if (data.result === "Not Found") {
+          display.textContent = "No record found for this ID.";
+          gradeBadge.textContent = "";
+        } else {
+          display.textContent = `${data.result}`;
+          
+          // Extract numerical score before " / 100" to derive grade
+          const numericPart = data.result.split('/')[0].trim();
+          gradeBadge.textContent = getGradeInfo(numericPart);
+        }
+        return;
+      } catch (error) {
+        if (attempt === 1) {
+          display.textContent = "Waking up server, retrying...";
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        } else {
+          display.textContent = "Error retrieving result. Try again.";
+          gradeBadge.textContent = "";
+        }
       }
-    } catch (error) {
-      display.textContent = "Error retrieving result. Try again.";
     }
   }
 </script>
